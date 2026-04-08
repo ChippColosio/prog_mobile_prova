@@ -1,0 +1,110 @@
+<html>
+<head>
+<title>MainActivity.kt</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #2aacb8;}
+.s4 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+MainActivity.kt</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">com</span><span class="s2">.</span><span class="s1">example</span><span class="s2">.</span><span class="s1">myapplication</span>
+
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">content</span><span class="s2">.</span><span class="s1">Context</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">hardware</span><span class="s2">.</span><span class="s1">Sensor</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">hardware</span><span class="s2">.</span><span class="s1">SensorEvent</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">hardware</span><span class="s2">.</span><span class="s1">SensorEventListener</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">hardware</span><span class="s2">.</span><span class="s1">SensorManager</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">os</span><span class="s2">.</span><span class="s1">Bundle</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">view</span><span class="s2">.</span><span class="s1">View</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">widget</span><span class="s2">.</span><span class="s1">TextView</span>
+<span class="s1">import android</span><span class="s2">.</span><span class="s1">widget</span><span class="s2">.</span><span class="s1">Toast</span>
+<span class="s1">import androidx</span><span class="s2">.</span><span class="s1">appcompat</span><span class="s2">.</span><span class="s1">app</span><span class="s2">.</span><span class="s1">AppCompatActivity</span>
+<span class="s1">import kotlin</span><span class="s2">.</span><span class="s1">random</span><span class="s2">.</span><span class="s1">Random</span>
+
+<span class="s0">class </span><span class="s1">MainActivity : AppCompatActivity</span><span class="s2">(), </span><span class="s1">SensorEventListener </span><span class="s2">{</span>
+
+    <span class="s1">private lateinit </span><span class="s0">var </span><span class="s1">textoResultado: TextView</span>
+    <span class="s1">private lateinit </span><span class="s0">var </span><span class="s1">sensorManager: SensorManager</span>
+    <span class="s1">private </span><span class="s0">var </span><span class="s1">proximitySensor: Sensor? </span><span class="s2">= </span><span class="s0">null</span>
+
+    <span class="s1">private </span><span class="s0">var </span><span class="s1">numeroSorteado </span><span class="s2">= </span><span class="s3">0</span>
+    <span class="s1">private </span><span class="s0">var </span><span class="s1">contador </span><span class="s2">= </span><span class="s3">0</span>
+    <span class="s1">private </span><span class="s0">var </span><span class="s1">estavaPerto </span><span class="s2">= </span><span class="s0">false</span>
+    <span class="s1">private </span><span class="s0">var </span><span class="s1">jogoAtivo </span><span class="s2">= </span><span class="s0">false</span>
+
+    <span class="s1">override </span><span class="s0">fun </span><span class="s1">onCreate</span><span class="s2">(</span><span class="s1">savedInstanceState: Bundle?</span><span class="s2">) {</span>
+        <span class="s0">super</span><span class="s2">.</span><span class="s1">onCreate</span><span class="s2">(</span><span class="s1">savedInstanceState</span><span class="s2">)</span>
+        <span class="s1">setContentView</span><span class="s2">(</span><span class="s1">R</span><span class="s2">.</span><span class="s1">layout</span><span class="s2">.</span><span class="s1">activity_main</span><span class="s2">)</span>
+
+        <span class="s1">textoResultado </span><span class="s2">= </span><span class="s1">findViewById</span><span class="s2">(</span><span class="s1">R</span><span class="s2">.</span><span class="s1">id</span><span class="s2">.</span><span class="s1">text_resultado</span><span class="s2">)</span>
+
+        <span class="s1">sensorManager </span><span class="s2">= </span><span class="s1">getSystemService</span><span class="s2">(</span><span class="s1">Context</span><span class="s2">.</span><span class="s1">SENSOR_SERVICE</span><span class="s2">) </span><span class="s0">as </span><span class="s1">SensorManager</span>
+        <span class="s1">proximitySensor </span><span class="s2">= </span><span class="s1">sensorManager</span><span class="s2">.</span><span class="s1">getDefaultSensor</span><span class="s2">(</span><span class="s1">Sensor</span><span class="s2">.</span><span class="s1">TYPE_PROXIMITY</span><span class="s2">)</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">proximitySensor </span><span class="s2">== </span><span class="s0">null</span><span class="s2">) {</span>
+            <span class="s1">Toast</span><span class="s2">.</span><span class="s1">makeText</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s4">&quot;Sensor de proximidade não encontrado&quot;</span><span class="s2">, </span><span class="s1">Toast</span><span class="s2">.</span><span class="s1">LENGTH_LONG</span><span class="s2">).</span><span class="s1">show</span><span class="s2">()</span>
+            <span class="s1">textoResultado</span><span class="s2">.</span><span class="s1">text </span><span class="s2">= </span><span class="s4">&quot;Este celular não possui sensor de proximidade&quot;</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">fun </span><span class="s1">clique</span><span class="s2">(</span><span class="s1">view: View</span><span class="s2">) {</span>
+        <span class="s1">numeroSorteado </span><span class="s2">= </span><span class="s1">Random</span><span class="s2">.</span><span class="s1">nextInt</span><span class="s2">(</span><span class="s3">11</span><span class="s2">)</span>
+        <span class="s1">contador </span><span class="s2">= </span><span class="s3">0</span>
+        <span class="s1">estavaPerto </span><span class="s2">= </span><span class="s0">false</span>
+        <span class="s1">jogoAtivo </span><span class="s2">= </span><span class="s0">true</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">numeroSorteado </span><span class="s2">== </span><span class="s3">0</span><span class="s2">) {</span>
+            <span class="s1">textoResultado</span><span class="s2">.</span><span class="s1">text </span><span class="s2">= </span><span class="s4">&quot;Número sorteado: 0. Você já venceu!&quot;</span>
+            <span class="s1">jogoAtivo </span><span class="s2">= </span><span class="s0">false</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">textoResultado</span><span class="s2">.</span><span class="s1">text </span><span class="s2">= </span><span class="s4">&quot;Tampe o sensor </span><span class="s0">$</span><span class="s1">numeroSorteado </span><span class="s4">vez(es)&quot;</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s1">override </span><span class="s0">fun </span><span class="s1">onResume</span><span class="s2">() {</span>
+        <span class="s0">super</span><span class="s2">.</span><span class="s1">onResume</span><span class="s2">()</span>
+        <span class="s1">proximitySensor?</span><span class="s2">.</span><span class="s1">also </span><span class="s2">{</span>
+            <span class="s1">sensorManager</span><span class="s2">.</span><span class="s1">registerListener</span><span class="s2">(</span><span class="s0">this</span><span class="s2">, </span><span class="s1">it</span><span class="s2">, </span><span class="s1">SensorManager</span><span class="s2">.</span><span class="s1">SENSOR_DELAY_NORMAL</span><span class="s2">)</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s1">override </span><span class="s0">fun </span><span class="s1">onPause</span><span class="s2">() {</span>
+        <span class="s0">super</span><span class="s2">.</span><span class="s1">onPause</span><span class="s2">()</span>
+        <span class="s1">sensorManager</span><span class="s2">.</span><span class="s1">unregisterListener</span><span class="s2">(</span><span class="s0">this</span><span class="s2">)</span>
+    <span class="s2">}</span>
+
+    <span class="s1">override </span><span class="s0">fun </span><span class="s1">onSensorChanged</span><span class="s2">(</span><span class="s1">event: SensorEvent</span><span class="s2">) {</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">event</span><span class="s2">.</span><span class="s1">sensor</span><span class="s2">.</span><span class="s1">type </span><span class="s2">!= </span><span class="s1">Sensor</span><span class="s2">.</span><span class="s1">TYPE_PROXIMITY</span><span class="s2">) </span><span class="s0">return</span>
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">jogoAtivo</span><span class="s2">) </span><span class="s0">return</span>
+
+        <span class="s0">val </span><span class="s1">distancia </span><span class="s2">= </span><span class="s1">event</span><span class="s2">.</span><span class="s1">values</span><span class="s2">[</span><span class="s3">0</span><span class="s2">]</span>
+        <span class="s0">val </span><span class="s1">estaPerto </span><span class="s2">= </span><span class="s1">distancia </span><span class="s2">&lt; (</span><span class="s1">proximitySensor?</span><span class="s2">.</span><span class="s1">maximumRange ?: </span><span class="s3">0f</span><span class="s2">)</span>
+
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">estaPerto </span><span class="s2">&amp;&amp; !</span><span class="s1">estavaPerto</span><span class="s2">) {</span>
+            <span class="s1">contador</span><span class="s2">++</span>
+
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">contador </span><span class="s2">&lt; </span><span class="s1">numeroSorteado</span><span class="s2">) {</span>
+                <span class="s1">textoResultado</span><span class="s2">.</span><span class="s1">text </span><span class="s2">= </span><span class="s4">&quot;Faltam </span><span class="s0">${</span><span class="s1">numeroSorteado </span><span class="s2">- </span><span class="s1">contador</span><span class="s0">} </span><span class="s4">vez(es)&quot;</span>
+            <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                <span class="s1">textoResultado</span><span class="s2">.</span><span class="s1">text </span><span class="s2">= </span><span class="s4">&quot;Parabéns! Você completou </span><span class="s0">$</span><span class="s1">numeroSorteado </span><span class="s4">vez(es)&quot;</span>
+                <span class="s1">jogoAtivo </span><span class="s2">= </span><span class="s0">false</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+
+        <span class="s1">estavaPerto </span><span class="s2">= </span><span class="s1">estaPerto</span>
+    <span class="s2">}</span>
+
+    <span class="s1">override </span><span class="s0">fun </span><span class="s1">onAccuracyChanged</span><span class="s2">(</span><span class="s1">sensor: Sensor?</span><span class="s2">, </span><span class="s1">accuracy: Int</span><span class="s2">) {</span>
+    <span class="s2">}</span>
+<span class="s2">}</span></pre>
+</body>
+</html>
